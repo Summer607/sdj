@@ -1,0 +1,644 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>圣诞节圣诞树</title>
+    <meta charset="utf-8">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            text-align: center;
+        }
+        body { 
+            background: radial-gradient(ellipse at center, #0c1445 0%, #0a0f2b 70%, #050714 100%);
+            color: white;
+            font-family: 'Segoe UI', Arial, sans-serif;
+            overflow-x: hidden;
+            min-height: 100vh;
+            position: relative;
+        }
+        h1 {
+            color: #ff6b6b;
+            margin-top: 30px;
+            font-size: 2.8em;
+            text-shadow: 0 0 20px rgba(255, 107, 107, 0.7);
+            position: relative;
+            z-index: 100;
+            letter-spacing: 2px;
+        }
+        h4 {
+            color: #51cf66;
+            margin-bottom: 30px;
+            font-size: 1.5em;
+            text-shadow: 0 0 15px rgba(81, 207, 102, 0.5);
+            position: relative;
+            z-index: 100;
+        }
+        #main-container {
+            position: relative;
+            width: 100%;
+            max-width: 500px;
+            height: 400px;
+            margin: 20px auto;
+            z-index: 50;
+        }
+        #snowCanvas {
+            position: absolute;
+            top: 0;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 500px;
+            height: 400px;
+            background: linear-gradient(to bottom, rgba(12, 20, 69, 0.8) 0%, rgba(8, 13, 43, 0.9) 100%);
+            border-radius: 15px;
+            box-shadow: 
+                0 0 40px rgba(0, 60, 255, 0.3),
+                inset 0 0 100px rgba(100, 150, 255, 0.1);
+            z-index: 1;
+        }
+        #treeCanvas {
+            position: absolute;
+            top: 0;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 446px;
+            height: 356px;
+            background: transparent;
+            z-index: 2;
+            border-radius: 10px;
+        }
+        .message {
+            margin: 40px auto;
+            padding: 25px 30px;
+            max-width: 500px;
+            background: rgba(255, 255, 255, 0.08);
+            border-radius: 15px;
+            position: relative;
+            z-index: 100;
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.3);
+        }
+        .message p {
+            margin: 15px 0;
+            font-size: 1.2em;
+            line-height: 1.6;
+            text-shadow: 0 2px 4px rgba(0, 0, 0, 0.5);
+        }
+        .star {
+            position: fixed;
+            background-color: white;
+            border-radius: 50%;
+            animation: twinkle 4s infinite;
+            z-index: 0;
+        }
+        @keyframes twinkle {
+            0%, 100% { opacity: 0.1; transform: scale(1); }
+            50% { opacity: 0.8; transform: scale(1.1); }
+        }
+        .snow-ground {
+            position: fixed;
+            bottom: 0;
+            left: 0;
+            width: 100%;
+            height: 150px;
+            background: linear-gradient(to top, 
+                rgba(255, 255, 255, 0.9) 0%,
+                rgba(230, 240, 255, 0.7) 20%,
+                rgba(200, 220, 255, 0.3) 60%,
+                transparent 100%);
+            z-index: 1;
+            pointer-events: none;
+        }
+        .moon {
+            position: fixed;
+            top: 50px;
+            right: 50px;
+            width: 80px;
+            height: 80px;
+            background: radial-gradient(circle at 30% 30%, #fff 0%, #f0f0ff 30%, #a0b0ff 100%);
+            border-radius: 50%;
+            box-shadow: 
+                0 0 60px rgba(255, 255, 255, 0.6),
+                0 0 100px rgba(160, 180, 255, 0.4);
+            z-index: 0;
+            opacity: 0.8;
+        }
+        .moon::after {
+            content: '';
+            position: absolute;
+            top: 20%;
+            left: 15%;
+            width: 15px;
+            height: 15px;
+            background: rgba(200, 210, 255, 0.6);
+            border-radius: 50%;
+            box-shadow: 
+                25px 10px 0 -3px rgba(200, 210, 255, 0.6),
+                40px 30px 0 -5px rgba(200, 210, 255, 0.5);
+        }
+        .wind-line {
+            position: fixed;
+            top: 0;
+            height: 100%;
+            width: 1px;
+            background: linear-gradient(to bottom, 
+                transparent 0%,
+                rgba(255, 255, 255, 0.05) 10%,
+                rgba(255, 255, 255, 0.1) 50%,
+                rgba(255, 255, 255, 0.05) 90%,
+                transparent 100%);
+            z-index: 0;
+            opacity: 0.3;
+            animation: windFlow 15s linear infinite;
+        }
+        @keyframes windFlow {
+            0% { transform: translateY(-100%); }
+            100% { transform: translateY(100%); }
+        }
+        .controls {
+            margin-top: 30px;
+            position: relative;
+            z-index: 100;
+        }
+        button {
+            background: rgba(255, 255, 255, 0.1);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            color: white;
+            padding: 10px 20px;
+            margin: 0 10px;
+            border-radius: 20px;
+            cursor: pointer;
+            font-size: 14px;
+            transition: all 0.3s;
+            backdrop-filter: blur(5px);
+        }
+        button:hover {
+            background: rgba(255, 255, 255, 0.2);
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.2);
+        }
+        .instructions {
+            margin-top: 20px;
+            font-size: 14px;
+            color: rgba(255, 255, 255, 0.7);
+        }
+        
+        /* 雪花图标样式 */
+        .snowflake-icon {
+            position: fixed;
+            color: white;
+            user-select: none;
+            pointer-events: none;
+            z-index: 1;
+            animation: snowFall linear infinite;
+            font-family: 'Segoe UI Emoji', 'Apple Color Emoji', sans-serif;
+        }
+        
+        @keyframes snowFall {
+            0% {
+                transform: translateY(-50px) rotate(0deg);
+                opacity: 0;
+            }
+            10% {
+                opacity: 1;
+            }
+            90% {
+                opacity: 1;
+            }
+            100% {
+                transform: translateY(calc(100vh + 50px)) rotate(360deg);
+                opacity: 0;
+            }
+        }
+        
+        /* 飘落的雪花区域 */
+        .snowfall-area {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: 1;
+        }
+    </style>
+</head>
+<body>
+    <h1>🎄 姐姐专属圣诞树 🎄</h1>
+    <h4>🎅 圣诞节快乐 🎁</h4>
+    
+    <div id="main-container">
+        <canvas id="snowCanvas" width="500" height="400"></canvas>
+        <canvas id="treeCanvas" width="446" height="356"></canvas>
+    </div>
+    
+    <div class="controls">
+        <button onclick="changeSnowIntensity('light')">小雪</button>
+        <button onclick="changeSnowIntensity('medium')">中雪</button>
+        <button onclick="changeSnowIntensity('heavy')">大雪</button>
+        <button onclick="changeSnowIntensity('blizzard')">暴风雪</button>
+        <button onclick="toggleWind()">切换风效</button>
+    </div>
+    
+    <div class="instructions">
+        点击按钮调整下雪强度和风效
+    </div>
+    
+    <div class="message">
+        <p>✨ 亲爱的姐姐，圣诞快乐！ ✨</p>
+        <p>愿这棵特别的圣诞树为你带来</p>
+        <p>无限的欢乐、平安和祝福！</p>
+        <p>🎀 永远爱你的弟弟 🎀</p>
+    </div>
+    
+    <div class="moon"></div>
+    <div class="snow-ground"></div>
+    
+    <!-- 飘落的雪花区域 -->
+    <div class="snowfall-area" id="snowfallArea"></div>
+    
+    <div id="stars"></div>
+    <div id="windLines"></div>
+
+    <script>
+        // 创建星空背景
+        function createStars() {
+            const starsContainer = document.getElementById('stars');
+            const starCount = 200;
+            
+            for (let i = 0; i < starCount; i++) {
+                const star = document.createElement('div');
+                star.className = 'star';
+                const size = Math.random() * 3 + 1;
+                star.style.width = size + 'px';
+                star.style.height = size + 'px';
+                star.style.left = Math.random() * 100 + 'vw';
+                star.style.top = Math.random() * 100 + 'vh';
+                star.style.animationDelay = Math.random() * 4 + 's';
+                star.style.animationDuration = (Math.random() * 3 + 2) + 's';
+                starsContainer.appendChild(star);
+            }
+        }
+        
+        // 创建风线效果
+        function createWindLines() {
+            const windContainer = document.getElementById('windLines');
+            const lineCount = 8;
+            
+            for (let i = 0; i < lineCount; i++) {
+                const line = document.createElement('div');
+                line.className = 'wind-line';
+                line.style.left = Math.random() * 100 + 'vw';
+                line.style.animationDelay = Math.random() * 15 + 's';
+                line.style.animationDuration = (Math.random() * 5 + 10) + 's';
+                windContainer.appendChild(line);
+            }
+        }
+        
+        // 雪花图标系统
+        class IconSnowSystem {
+            constructor(container) {
+                this.container = container;
+                this.snowflakes = [];
+                this.windStrength = 0.5;
+                this.windEnabled = true;
+                this.snowIntensity = 'medium';
+                
+                // 雪花图标集合
+                this.snowIcons = ['❄️', '❅', '❆', '❉', '❊', '✦', '✧', '✶', '✷', '✸'];
+                
+                // 不同强度的配置
+                this.intensityPresets = {
+                    light: { count: 80, baseSize: 18 },
+                    medium: { count: 150, baseSize: 22 },
+                    heavy: { count: 300, baseSize: 26 },
+                    blizzard: { count: 500, baseSize: 30 }
+                };
+                
+                this.init();
+            }
+            
+            init() {
+                this.createSnowflakes();
+                this.startAnimation();
+            }
+            
+            createSnowflakes() {
+                // 清除现有雪花
+                this.snowflakes.forEach(flake => {
+                    if (flake.element && flake.element.parentNode) {
+                        flake.element.remove();
+                    }
+                });
+                
+                this.snowflakes = [];
+                const preset = this.intensityPresets[this.snowIntensity];
+                
+                for (let i = 0; i < preset.count; i++) {
+                    this.createSnowflake(preset.baseSize);
+                }
+            }
+            
+            createSnowflake(baseSize) {
+                const snowflake = document.createElement('div');
+                snowflake.className = 'snowflake-icon';
+                
+                // 随机选择雪花图标
+                const icon = this.snowIcons[Math.floor(Math.random() * this.snowIcons.length)];
+                snowflake.textContent = icon;
+                
+                // 随机属性
+                const sizeVariation = Math.random() * 0.6 + 0.7; // 0.7 到 1.3
+                const fontSize = Math.floor(baseSize * sizeVariation);
+                const duration = Math.random() * 10 + 15; // 15 到 25 秒
+                const delay = Math.random() * 10; // 0 到 10 秒
+                const swayAmount = Math.random() * 100 + 50; // 50 到 150px
+                const startX = Math.random() * window.innerWidth;
+                const opacity = Math.random() * 0.7 + 0.3; // 0.3 到 1.0
+                
+                // 应用样式
+                snowflake.style.fontSize = fontSize + 'px';
+                snowflake.style.animationDuration = duration + 's';
+                snowflake.style.animationDelay = delay + 's';
+                snowflake.style.opacity = opacity;
+                snowflake.style.left = startX + 'px';
+                snowflake.style.filter = `blur(${Math.random() * 1.5}px)`;
+                
+                // 根据大小设置层级
+                if (fontSize > 25) {
+                    snowflake.style.zIndex = 3;
+                } else if (fontSize > 20) {
+                    snowflake.style.zIndex = 2;
+                } else {
+                    snowflake.style.zIndex = 1;
+                }
+                
+                // 添加到容器
+                this.container.appendChild(snowflake);
+                
+                // 保存雪花数据
+                this.snowflakes.push({
+                    element: snowflake,
+                    fontSize: fontSize,
+                    duration: duration,
+                    delay: delay,
+                    startX: startX,
+                    swayAmount: swayAmount,
+                    swayDirection: Math.random() > 0.5 ? 1 : -1,
+                    windEffect: Math.random() * 0.8 + 0.2,
+                    rotation: Math.random() * 360,
+                    rotationSpeed: (Math.random() - 0.5) * 2,
+                    currentY: -50
+                });
+            }
+            
+            startAnimation() {
+                const animate = () => {
+                    const time = Date.now() * 0.001;
+                    
+                    this.snowflakes.forEach(flake => {
+                        if (!flake.element || !flake.element.parentNode) return;
+                        
+                        const elapsed = (time - flake.delay) % flake.duration;
+                        const progress = elapsed / flake.duration;
+                        
+                        if (progress < 0 || progress > 1) return;
+                        
+                        // 计算当前Y位置
+                        const currentY = progress * (window.innerHeight + 100);
+                        flake.currentY = currentY;
+                        
+                        // 摆动效果
+                        let swayX = 0;
+                        if (this.windEnabled) {
+                            const swayProgress = Math.sin(progress * Math.PI * 4 + flake.delay) * flake.swayAmount;
+                            swayX = swayProgress * flake.swayDirection * this.windStrength * flake.windEffect;
+                        }
+                        
+                        // 旋转效果
+                        flake.rotation += flake.rotationSpeed;
+                        
+                        // 应用变换
+                        const xPos = flake.startX + swayX;
+                        flake.element.style.transform = `translate(${xPos}px, ${currentY}px) rotate(${flake.rotation}deg)`;
+                        
+                        // 动态调整透明度（淡入淡出）
+                        let opacity = flake.element.style.opacity;
+                        if (progress < 0.1) {
+                            opacity = progress * 10 * parseFloat(flake.element.style.opacity);
+                        } else if (progress > 0.9) {
+                            opacity = (1 - progress) * 10 * parseFloat(flake.element.style.opacity);
+                        }
+                        flake.element.style.opacity = opacity;
+                        
+                        // 如果雪花已经落地，重新开始
+                        if (currentY > window.innerHeight + 50) {
+                            this.resetSnowflake(flake);
+                        }
+                    });
+                    
+                    requestAnimationFrame(animate);
+                };
+                
+                animate();
+            }
+            
+            resetSnowflake(flake) {
+                flake.startX = Math.random() * window.innerWidth;
+                flake.delay = Math.random() * 10;
+                flake.element.style.animationDelay = flake.delay + 's';
+                flake.element.style.left = flake.startX + 'px';
+                flake.element.style.opacity = Math.random() * 0.7 + 0.3;
+                flake.currentY = -50;
+            }
+            
+            changeIntensity(intensity) {
+                this.snowIntensity = intensity;
+                this.createSnowflakes();
+            }
+            
+            toggleWind() {
+                this.windEnabled = !this.windEnabled;
+                return this.windEnabled;
+            }
+            
+            updateWindStrength(strength) {
+                this.windStrength = strength;
+            }
+        }
+        
+        // 圣诞树动画 (原始代码修复版)
+        function initChristmasTree() {
+            var b = document.body;
+            var c = document.getElementById('treeCanvas');
+            var a = c.getContext('2d');
+            document.body.clientWidth; // fix bug in chrome
+            
+            // 开始动画
+            M = Math;
+            Q = M.random;
+            J = [];
+            U = 16;
+            T = M.sin;
+            E = M.sqrt;
+            
+            // 修复变量作用域问题
+            var W = 446;
+            var D = 0;
+            
+            for(O = k = 0; k < 200; k++) {
+                var elem = M[k] = k ? c.cloneNode(0) : c;
+                
+                // 设置宽度和高度
+                elem.width = elem.height = k ? 32 : W;
+                
+                var ctx = elem.getContext('2d');
+                
+                if(k > 10 || !k) {
+                    // 创建圆形元素
+                    ctx.font = '60px Impact';
+                    var V = 'rgba(';
+                    for(var i = 0; i < 7; i++) {
+                        var I = i * U;
+                        ctx.fillStyle = k ? 
+                            (k == 13 ? V + '205,205,215,.15)' : 
+                             V + (147 + I) + ',' + (k % 2 ? 128 + I : 0) + ',' + I + ',.5)') : 
+                            '#cca';
+                        
+                        ctx.beginPath();
+                        var radius = k == 13 ? 4 - i / 2 : 8 - i;
+                        ctx.arc(U - i / 3, 24 - i / 2, radius, 0, M.PI * 2);
+                        ctx.fill();
+                    }
+                } else {
+                    // 创建线条元素
+                    for(var i = 0; i < W; i++) {
+                        var x = T(i);
+                        var y = Q() * 2 - 1;
+                        var D_temp = x * x + y * y; // 临时变量避免冲突
+                        var B = E(D_temp - x / 0.9 - 1.5 * y + 1);
+                        var R = 67 * (B + 1) * ((k / 9) + 0.8) >> 1;
+                        
+                        if(D_temp < 1) {
+                            ctx.beginPath();
+                            ctx.strokeStyle = V + R + ',' + (R + B * ((k / 9) + 0.8) >> 0) + ',40,.1)';
+                            ctx.moveTo(U + x * 8, U + y * 8);
+                            ctx.lineTo(U + x * U, U + y * U);
+                            ctx.stroke();
+                        }
+                    }
+                }
+                
+                // 创建粒子
+                var y = k + E(k) * 25;
+                var H = y;
+                var R = Q() * W;
+                var P = 3;
+                var j = 0;
+                
+                // 初始化位置
+                var x = 0;
+                var z = 0;
+                
+                while(j < H) {
+                    x += T(R) * P + Q() * 6 - 3;
+                    y += Q() * U - 8;
+                    z += T(R - 11) * P + Q() * 6 - 3;
+                    
+                    var particleType = (j / H * 20 + ((j += U) > H && Q() > 0.8 ? Q(P = 9) * 4 : 0)) >> 1;
+                    J[O++] = [x, y, z, particleType];
+                }
+            }
+            
+            // 动画循环
+            setInterval(function G(m, l) {
+                var A = T(D - 11);
+                
+                // 排序函数
+                if(l) {
+                    return (m[2] - l[2]) * A + (l[0] - m[0]) * T(D);
+                }
+                
+                // 清除画布
+                a.clearRect(0, 0, W, W);
+                
+                // 排序粒子
+                J.sort(G);
+                
+                // 绘制所有粒子
+                for(var i = 0; i < J.length; i++) {
+                    var L = J[i];
+                    if(L && M[L[3] + 1]) {
+                        var xPos = (207 + L[0] * A + L[2] * T(D)) >> 0;
+                        var yPos = L[1] >> 1;
+                        a.drawImage(M[L[3] + 1], xPos, yPos);
+                    }
+                    
+                    // 在特定时刻显示文字
+                    if(i == 1999) {
+                        a.fillStyle = '#ff6b6b';
+                        a.font = 'bold 50px Arial';
+                        a.fillText('       圣诞快乐!', U, 400);
+                    }
+                    
+                    // 绘制特殊元素
+                    if(!(i % 7) && M[13]) {
+                        var specialX = ((157 * (i * i) + T(D * 5 + i * i) * 5) % W) >> 0;
+                        var specialY = ((113 * i + (D * i) / 60) % (290 + i / 99)) >> 0;
+                        a.drawImage(M[13], specialX, specialY);
+                    }
+                }
+                
+                D += 0.02;
+            }, 16); // 约60fps
+        }
+        
+        // 全局变量
+        let snowSystem;
+        
+        // 初始化所有效果
+        window.onload = function() {
+            createStars();
+            createWindLines();
+            
+            // 初始化雪花图标系统
+            const snowfallArea = document.getElementById('snowfallArea');
+            snowSystem = new IconSnowSystem(snowfallArea);
+            
+            // 初始化圣诞树
+            initChristmasTree();
+            
+            // 窗口大小改变时重新布局
+            window.addEventListener('resize', function() {
+                snowSystem.createSnowflakes();
+            });
+        };
+        
+        // 控制函数
+        function changeSnowIntensity(intensity) {
+            if (snowSystem) {
+                snowSystem.changeIntensity(intensity);
+                
+                // 更新按钮状态
+                document.querySelectorAll('button').forEach(btn => {
+                    btn.style.background = 'rgba(255, 255, 255, 0.1)';
+                    btn.style.border = '1px solid rgba(255, 255, 255, 0.2)';
+                });
+                event.target.style.background = 'rgba(255, 255, 255, 0.3)';
+                event.target.style.border = '1px solid rgba(255, 255, 255, 0.4)';
+            }
+        }
+        
+        function toggleWind() {
+            if (snowSystem) {
+                const windEnabled = snowSystem.toggleWind();
+                const btn = event.target;
+                btn.textContent = windEnabled ? '关闭风效' : '开启风效';
+                btn.style.background = windEnabled ? 
+                    'rgba(100, 200, 255, 0.3)' : 'rgba(255, 255, 255, 0.1)';
+            }
+        }
+    </script>
+</body>
+</html>
